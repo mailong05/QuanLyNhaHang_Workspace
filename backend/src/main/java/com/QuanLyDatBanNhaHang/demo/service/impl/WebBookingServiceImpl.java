@@ -40,7 +40,8 @@ public class WebBookingServiceImpl implements WebBookingService {
         List<Map<String, Object>> result = new ArrayList<>();
 
         for (BanAn banAn : allTables) {
-            List<ChiTietPhieuDatBan> conflicts = chiTietPhieuDatBanRepository.findConflictingBookings(banAn.getMaBan(), start, end, null);
+            List<ChiTietPhieuDatBan> conflicts = chiTietPhieuDatBanRepository.findConflictingBookings(banAn.getMaBan(),
+                    start, end, null);
             boolean isAvailable = conflicts.isEmpty();
 
             Map<String, Object> map = new HashMap<>();
@@ -69,14 +70,17 @@ public class WebBookingServiceImpl implements WebBookingService {
             LocalDateTime end = request.getThoiGianDen().plusHours(2);
 
             for (BanAn banAn : selectedTables) {
-                List<ChiTietPhieuDatBan> conflicts = chiTietPhieuDatBanRepository.findConflictingBookings(banAn.getMaBan(), start, end, null);
+                List<ChiTietPhieuDatBan> conflicts = chiTietPhieuDatBanRepository
+                        .findConflictingBookings(banAn.getMaBan(), start, end, null);
                 if (!conflicts.isEmpty()) {
-                    throw new IllegalStateException("Bàn " + banAn.getMaBan() + " vừa có khách hàng khác đặt trong khung giờ này. Vui lòng chọn bàn khác.");
+                    throw new IllegalStateException("Bàn " + banAn.getMaBan()
+                            + " vừa có khách hàng khác đặt trong khung giờ này. Vui lòng chọn bàn khác.");
                 }
             }
         }
 
-        // 2. Tìm hoặc tạo Khách Hàng (Dùng query có chỉ mục theo SĐT, không kéo toàn bộ DB)
+        // 2. Tìm hoặc tạo Khách Hàng (Dùng query có chỉ mục theo SĐT, không kéo toàn bộ
+        // DB)
         KhachHang khachHang = khachHangRepository.findBySdt(request.getSdt())
                 .orElseGet(() -> {
                     KhachHang newKh = KhachHang.builder()
@@ -164,7 +168,8 @@ public class WebBookingServiceImpl implements WebBookingService {
         PhieuDatBan pdb = phieuDatBanRepository.findByMaPhieuDatIgnoreCaseWithRelations(maPhieuDat)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu đặt: " + maPhieuDat));
 
-        if (pdb.getTrangThai() != TrangThaiPhieuDatBan.CHO_XAC_NHAN && pdb.getTrangThai() != TrangThaiPhieuDatBan.DA_XAC_NHAN) {
+        if (pdb.getTrangThai() != TrangThaiPhieuDatBan.CHO_XAC_NHAN
+                && pdb.getTrangThai() != TrangThaiPhieuDatBan.DA_XAC_NHAN) {
             throw new IllegalStateException("Không thể hủy phiếu đặt ở trạng thái: " + pdb.getTrangThai());
         }
 
@@ -173,7 +178,8 @@ public class WebBookingServiceImpl implements WebBookingService {
         if (pdb.getKhachHang() != null) {
             if (phoneOrUsername.equalsIgnoreCase(pdb.getKhachHang().getSdt())) {
                 isOwner = true;
-            } else if (pdb.getKhachHang().getTaiKhoan() != null && phoneOrUsername.equalsIgnoreCase(pdb.getKhachHang().getTaiKhoan().getUsername())) {
+            } else if (pdb.getKhachHang().getTaiKhoan() != null
+                    && phoneOrUsername.equalsIgnoreCase(pdb.getKhachHang().getTaiKhoan().getUsername())) {
                 isOwner = true;
             }
         }
