@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PhanCongRepository extends JpaRepository<PhanCong, Long> {
-    
-    @Query("SELECT p FROM PhanCong p JOIN FETCH p.caLamViec JOIN FETCH p.nhanVien")
+
+    @Query(value = "SELECT p FROM PhanCong p JOIN FETCH p.caLamViec JOIN FETCH p.nhanVien", countQuery = "SELECT COUNT(p) FROM PhanCong p")
     Page<PhanCong> findAllWithRelations(Pageable pageable);
 }
